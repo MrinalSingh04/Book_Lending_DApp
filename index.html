@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Rental DApp</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/web3@1.7.0/dist/web3.min.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #3730a3;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --light: #f9fafb;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --gray-light: #e5e7eb;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Header */
+        header {
+            background: white;
+            box-shadow: var(--shadow);
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'Roboto Slab', serif;
+            font-size: 1.75rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .wallet-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .connect-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .connect-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .address-display {
+            background: var(--gray-light);
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius);
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        @media (min-width: 992px) {
+            .main-layout {
+                grid-template-columns: 1fr 2fr;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.875rem;
+            border: 1px solid var(--gray-light);
+            border-radius: var(--radius);
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.875rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            width: 100%;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #0da271;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        /* Book Grid */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            transition: var(--transition);
+            border-top: 4px solid var(--primary);
+            position: relative;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .book-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+        }
+
+        .book-owner {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            word-break: break-all;
+        }
+
+        .book-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .book-fee, .book-deposit {
+            text-align: center;
+        }
+
+        .book-fee .label, .book-deposit .label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 0.25rem;
+        }
+
+        .book-fee .value, .book-deposit .value {
+            display: block;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .book-status {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-available {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-rented {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-unlisted {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--radius);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-10px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-left: 4px solid #ef4444;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border-left: 4px solid #f59e0b;
+        }
+
+        .alert-info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-left: 4px solid #3b82f6;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--gray-light);
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab:hover:not(.active) {
+            color: var(--primary-dark);
+            background: #f9fafb;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Loading */
+        .loading {
+            display: inline-block;
+            width: 1.5rem;
+            height: 1.5rem;
+            border: 3px solid rgba(79, 70, 229, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(-20px);
+            transition: var(--transition);
+        }
+
+        .modal-overlay.active .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary-dark);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            color: var(--dark);
+        }
+
+        /* Utility Classes */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+        .hidden { display: none !important; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--gray-light);
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .wallet-info {
+                justify-content: center;
+            }
+            
+            .book-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <span>BookRental DApp</span>
+                </div>
+                <div class="wallet-info">
+                    <button id="connectWallet" class="connect-btn">
+                        <i class="fas fa-wallet"></i>
+                        <span>Connect Wallet</span>
+                    </button>
+                    <div id="walletAddress" class="address-display hidden">
+                        Not connected
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="alert hidden" id="alertMessage"></div>
+
+        <div class="main-layout">
+            <!-- Left Column: Actions -->
+            <div>
+                <!-- List Book Card -->
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-plus-circle"></i> List a New Book</h3>
+                    <form id="listBookForm">
+                        <div class="form-group">
+                            <label class="form-label" for="bookTitle">Book Title</label>
+                            <input type="text" id="bookTitle" class="form-input" placeholder="Enter book title" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="rentFee">Rental Fee (ETH)</label>
+                            <input type="number" id="rentFee" class="form-input" placeholder="0.01" step="0.001" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="deposit">Deposit (ETH)</label>
+                            <input type="number" id="deposit" class="form-input" placeholder="0.1" step="0.001" min="0" required>
+                        </div>
+                        <button type="submit" class="btn" id="listBookBtn">
+                            <i class="fas fa-list"></i> List Book for Rent
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Withdraw Card -->
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-money-bill-wave"></i> Withdraw Funds</h3>
+                    <div class="mb-2">
+                        <div id="pendingWithdrawal">Connect wallet to see pending withdrawal</div>
+                    </div>
+                    <button id="withdrawBtn" class="btn btn-secondary" disabled>
+                        <i class="fas fa-download"></i> Withdraw Funds
+                    </button>
+                </div>
+
+                <!-- Contract Info Card -->
+                <div class="card">
+                    <h3 class="card-title"><i class="fas fa-info-circle"></i> Contract Info</h3>
+                    <div class="mb-1">
+                        <strong>Rental Duration:</strong> <span id="rentalDuration">Loading...</span>
+                    </div>
+                    <div class="mb-1">
+                        <strong>Late Penalty:</strong> <span id="latePenalty">Loading...</span>
+                    </div>
+                    <div class="mb-2">
+                        <strong>Max Late Days:</strong> <span id="maxLateDays">Loading...</span>
+                    </div>
+                    <div class="text-center">
+                        <small>Contract Address: <span id="contractAddress">Not connected</span></small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Books & Tabs -->
+            <div>
+                <!-- Tabs -->
+                <div class="tabs">
+                    <div class="tab active" data-tab="available">Available Books</div>
+                    <div class="tab" data-tab="my-books">My Books</div>
+                    <div class="tab" data-tab="my-rentals">My Rentals</div>
+                </div>
+
+                <!-- Available Books Tab -->
+                <div id="available-tab" class="tab-content active">
+                    <h2 class="card-title"><i class="fas fa-book"></i> Available Books for Rent</h2>
+                    <div id="availableBooks" class="book-grid">
+                        <div class="text-center" style="padding: 2rem; color: var(--gray);">
+                            <div class="loading" style="margin: 0 auto 1rem;"></div>
+                            <p>Loading books...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Books Tab -->
+                <div id="my-books-tab" class="tab-content">
+                    <h2 class="card-title"><i class="fas fa-user-tag"></i> Books I Own</h2>
+                    <div id="myBooks" class="book-grid">
+                        <div class="text-center" style="padding: 2rem; color: var(--gray);">
+                            Connect your wallet to see your books
+                        </div>
+                    </div>
+                </div>
+
+                <!-- My Rentals Tab -->
+                <div id="my-rentals-tab" class="tab-content">
+                    <h2 class="card-title"><i class="fas fa-clipboard-list"></i> Books I'm Renting</h2>
+                    <div id="myRentals" class="book-grid">
+                        <div class="text-center" style="padding: 2rem; color: var(--gray);">
+                            Connect your wallet to see your rentals
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="container">
+        <p>BookRental DApp - Decentralized Book Rental System</p>
+        <p>Built with Solidity & Web3.js</p>
+    </footer>
+
+    <!-- Book Modal -->
+    <div id="bookModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Book Details</h3>
+                <button id="closeModal" class="modal-close">&times;</button>
+            </div>
+            <div id="modalContent">
+                <!-- Dynamic content will be inserted here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Contract configuration - REPLACE WITH YOUR ACTUAL VALUES
+        const CONTRACT_ADDRESS = "0xfad916cA4287989415a1Ec8689e6800bBBBA4FF9";
+        const CONTRACT_ABI = [
+          {
+            "type": "constructor",
+            "inputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "bookCount",
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "books",
+            "inputs": [
+              {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "title",
+                "type": "string",
+                "internalType": "string"
+              },
+              {
+                "name": "owner",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "deposit",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "rentFee",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "listed",
+                "type": "bool",
+                "internalType": "bool"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "latePenaltyPerDay",
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "listBook",
+            "inputs": [
+              {
+                "name": "title",
+                "type": "string",
+                "internalType": "string"
+              },
+              {
+                "name": "rentFee",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "deposit",
+                "type": "uint96",
+                "internalType": "uint96"
+              }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "maxLateDays",
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "owner",
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "pause",
+            "inputs": [],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "paused",
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "",
+                "type": "bool",
+                "internalType": "bool"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "pendingWithdrawals",
+            "inputs": [
+              {
+                "name": "",
+                "type": "address",
+                "internalType": "address"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "renounceOwnership",
+            "inputs": [],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "rentBook",
+            "inputs": [
+              {
+                "name": "bookId",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "outputs": [],
+            "stateMutability": "payable"
+          },
+          {
+            "type": "function",
+            "name": "rentalDuration",
+            "inputs": [],
+            "outputs": [
+              {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "rentals",
+            "inputs": [
+              {
+                "name": "",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "outputs": [
+              {
+                "name": "renter",
+                "type": "address",
+                "internalType": "address"
+              },
+              {
+                "name": "dueDate",
+                "type": "uint64",
+                "internalType": "uint64"
+              },
+              {
+                "name": "returned",
+                "type": "bool",
+                "internalType": "bool"
+              }
+            ],
+            "stateMutability": "view"
+          },
+          {
+            "type": "function",
+            "name": "returnBook",
+            "inputs": [
+              {
+                "name": "bookId",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "transferOwnership",
+            "inputs": [
+              {
+                "name": "newOwner",
+                "type": "address",
+                "internalType": "address"
+              }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "unlistBook",
+            "inputs": [
+              {
+                "name": "bookId",
+                "type": "uint256",
+                "internalType": "uint256"
+              }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "unpause",
+            "inputs": [],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "updateBook",
+            "inputs": [
+              {
+                "name": "bookId",
+                "type": "uint256",
+                "internalType": "uint256"
+              },
+              {
+                "name": "newRentFee",
+                "type": "uint96",
+                "internalType": "uint96"
+              },
+              {
+                "name": "newDeposit",
+                "type": "uint96",
+                "internalType": "uint96"
+              }
+            ],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          },
+          {
+            "type": "function",
+            "name": "withdraw",
+            "inputs": [],
+            "outputs": [],
+            "stateMutability": "nonpayable"
+          }
+        ];
+
+        // Global variables
+        let web3;
+        let contract;
+        let userAccount;
+        let bookCount = 0;
+        let listBookButtonOriginalHTML = '';
+
+        // DOM Elements
+        const connectWalletBtn = document.getElementById('connectWallet');
+        const walletAddressEl = document.getElementById('walletAddress');
+        const alertMessageEl = document.getElementById('alertMessage');
+        const listBookForm = document.getElementById('listBookForm');
+        const listBookBtn = document.getElementById('listBookBtn');
+        const withdrawBtn = document.getElementById('withdrawBtn');
+        const pendingWithdrawalEl = document.getElementById('pendingWithdrawal');
+        const contractAddressEl = document.getElementById('contractAddress');
+        const rentalDurationEl = document.getElementById('rentalDuration');
+        const latePenaltyEl = document.getElementById('latePenalty');
+        const maxLateDaysEl = document.getElementById('maxLateDays');
+        
+        const availableBooksEl = document.getElementById('availableBooks');
+        const myBooksEl = document.getElementById('myBooks');
+        const myRentalsEl = document.getElementById('myRentals');
+        
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        const bookModal = document.getElementById('bookModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+        const closeModalBtn = document.getElementById('closeModal');
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Store original button HTML
+            listBookButtonOriginalHTML = listBookBtn.innerHTML;
+            
+            // Set contract address
+            contractAddressEl.textContent = CONTRACT_ADDRESS ? 
+                `${CONTRACT_ADDRESS.substring(0, 6)}...${CONTRACT_ADDRESS.substring(CONTRACT_ADDRESS.length - 4)}` : 
+                "Not set";
+
+            // Check if Web3 is available
+            if (typeof window.ethereum !== 'undefined') {
+                web3 = new Web3(window.ethereum);
+                await initContract();
+                setupEventListeners();
+                checkConnectedWallet();
+            } else {
+                showAlert('Please install MetaMask to use this DApp!', 'error');
+                connectWalletBtn.textContent = 'Install MetaMask';
+                connectWalletBtn.disabled = true;
+            }
+        });
+
+        // Initialize contract
+        async function initContract() {
+            if (!CONTRACT_ADDRESS || !CONTRACT_ABI) {
+                showAlert('Contract configuration is missing. Please update the script with your contract details.', 'error');
+                return;
+            }
+            
+            try {
+                contract = new web3.eth.Contract(CONTRACT_ABI, CONTRACT_ADDRESS);
+                
+                // Load contract constants
+                await loadContractConstants();
+                
+            } catch (error) {
+                console.error('Error initializing contract:', error);
+                showAlert('Failed to initialize contract. Please check your configuration.', 'error');
+            }
+        }
+
+        // Load contract constants
+        async function loadContractConstants() {
+            try {
+                const rentalDuration = await contract.methods.rentalDuration().call();
+                const latePenaltyPerDay = await contract.methods.latePenaltyPerDay().call();
+                const maxLateDays = await contract.methods.maxLateDays().call();
+                
+                rentalDurationEl.textContent = `${rentalDuration / (60 * 60 * 24)} days`;
+                latePenaltyEl.textContent = `${web3.utils.fromWei(latePenaltyPerDay, 'ether')} ETH/day`;
+                maxLateDaysEl.textContent = `${maxLateDays} days`;
+                
+            } catch (error) {
+                console.error('Error loading contract constants:', error);
+                rentalDurationEl.textContent = 'Error loading';
+                latePenaltyEl.textContent = 'Error loading';
+                maxLateDaysEl.textContent = 'Error loading';
+            }
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Connect wallet button
+            connectWalletBtn.addEventListener('click', connectWallet);
+            
+            // List book form
+            listBookForm.addEventListener('submit', handleListBook);
+            
+            // Withdraw button
+            withdrawBtn.addEventListener('click', handleWithdraw);
+            
+            // Tabs
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.getAttribute('data-tab');
+                    switchTab(tabId);
+                });
+            });
+            
+            // Modal close button
+            closeModalBtn.addEventListener('click', () => {
+                bookModal.classList.remove('active');
+            });
+            
+            // Close modal when clicking outside
+            bookModal.addEventListener('click', (e) => {
+                if (e.target === bookModal) {
+                    bookModal.classList.remove('active');
+                }
+            });
+            
+            // Listen for account changes
+            if (window.ethereum) {
+                window.ethereum.on('accountsChanged', (accounts) => {
+                    if (accounts.length > 0) {
+                        userAccount = accounts[0];
+                        updateUI();
+                    } else {
+                        userAccount = null;
+                        updateUI();
+                    }
+                });
+                
+                window.ethereum.on('chainChanged', () => {
+                    window.location.reload();
+                });
+            }
+        }
+
+        // Connect wallet
+        async function connectWallet() {
+            try {
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                userAccount = accounts[0];
+                updateUI();
+                showAlert('Wallet connected successfully!', 'success');
+            } catch (error) {
+                console.error('Error connecting wallet:', error);
+                showAlert('Failed to connect wallet. Please try again.', 'error');
+            }
+        }
+
+        // Check if wallet is already connected
+        async function checkConnectedWallet() {
+            if (window.ethereum) {
+                try {
+                    const accounts = await window.ethereum.request({ method: 'eth_accounts' });
+                    if (accounts.length > 0) {
+                        userAccount = accounts[0];
+                        updateUI();
+                    }
+                } catch (error) {
+                    console.error('Error checking connected wallet:', error);
+                }
+            }
+        }
+
+        // Update UI based on wallet connection
+        async function updateUI() {
+            if (userAccount) {
+                // Update wallet address display
+                const shortAddress = `${userAccount.substring(0, 6)}...${userAccount.substring(userAccount.length - 4)}`;
+                walletAddressEl.textContent = shortAddress;
+                walletAddressEl.classList.remove('hidden');
+                connectWalletBtn.innerHTML = '<i class="fas fa-check"></i> Connected';
+                
+                // Update pending withdrawal
+                await updatePendingWithdrawal();
+                
+                // Load books
+                await loadBooks();
+                
+                // Switch to available books tab if not already
+                switchTab('available');
+            } else {
+                walletAddressEl.classList.add('hidden');
+                connectWalletBtn.innerHTML = '<i class="fas fa-wallet"></i> Connect Wallet';
+                pendingWithdrawalEl.textContent = 'Connect wallet to see pending withdrawal';
+                
+                // Clear book lists
+                availableBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">Connect your wallet to see available books</div>';
+                myBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">Connect your wallet to see your books</div>';
+                myRentalsEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">Connect your wallet to see your rentals</div>';
+            }
+        }
+
+        // Update pending withdrawal amount
+        async function updatePendingWithdrawal() {
+            if (!contract || !userAccount) return;
+            
+            try {
+                const pending = await contract.methods.pendingWithdrawals(userAccount).call();
+                const pendingEth = web3.utils.fromWei(pending, 'ether');
+                pendingWithdrawalEl.textContent = `Pending withdrawal: ${parseFloat(pendingEth).toFixed(4)} ETH`;
+                
+                // Enable/disable withdraw button
+                if (parseFloat(pendingEth) > 0) {
+                    withdrawBtn.disabled = false;
+                    withdrawBtn.innerHTML = '<i class="fas fa-download"></i> Withdraw Funds';
+                } else {
+                    withdrawBtn.disabled = true;
+                    withdrawBtn.innerHTML = '<i class="fas fa-download"></i> No Funds to Withdraw';
+                }
+            } catch (error) {
+                console.error('Error fetching pending withdrawal:', error);
+            }
+        }
+
+        // Load all books
+        async function loadBooks() {
+            if (!contract) return;
+            
+            try {
+                // Get book count
+                bookCount = await contract.methods.bookCount().call();
+                
+                // Load books for all tabs
+                await loadAvailableBooks();
+                await loadMyBooks();
+                await loadMyRentals();
+                
+            } catch (error) {
+                console.error('Error loading books:', error);
+                showAlert('Failed to load books. Please try again.', 'error');
+            }
+        }
+
+        // Load available books
+        async function loadAvailableBooks() {
+            if (!contract) return;
+            
+            try {
+                // Clear loading message
+                availableBooksEl.innerHTML = '';
+                
+                if (bookCount == 0) {
+                    availableBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">No books available for rent yet.</div>';
+                    return;
+                }
+                
+                // Fetch all books
+                const books = [];
+                for (let i = 0; i < bookCount; i++) {
+                    try {
+                        const book = await contract.methods.books(i).call();
+                        const rental = await contract.methods.rentals(i).call();
+                        
+                        // Check if book is listed and not currently rented
+                        const isAvailable = book.listed && rental.renter === '0x0000000000000000000000000000000000000000';
+                        
+                        if (isAvailable) {
+                            books.push({
+                                id: i,
+                                title: book.title,
+                                owner: book.owner,
+                                deposit: book.deposit,
+                                rentFee: book.rentFee,
+                                listed: book.listed
+                            });
+                        }
+                    } catch (error) {
+                        console.error(`Error fetching book ${i}:`, error);
+                    }
+                }
+                
+                // Display books
+                if (books.length === 0) {
+                    availableBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">No books available for rent at the moment.</div>';
+                    return;
+                }
+                
+                books.forEach(book => {
+                    const bookCard = createBookCard(book, 'available');
+                    availableBooksEl.appendChild(bookCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading available books:', error);
+                availableBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--danger);">Failed to load books. Please try again.</div>';
+            }
+        }
+
+        // Load my books (books I own)
+        async function loadMyBooks() {
+            if (!contract || !userAccount) return;
+            
+            try {
+                // Clear loading message
+                myBooksEl.innerHTML = '';
+                
+                if (bookCount == 0) {
+                    myBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">You haven\'t listed any books yet.</div>';
+                    return;
+                }
+                
+                // Fetch my books
+                const myBooks = [];
+                for (let i = 0; i < bookCount; i++) {
+                    try {
+                        const book = await contract.methods.books(i).call();
+                        const rental = await contract.methods.rentals(i).call();
+                        
+                        if (book.owner.toLowerCase() === userAccount.toLowerCase()) {
+                            myBooks.push({
+                                id: i,
+                                title: book.title,
+                                owner: book.owner,
+                                deposit: book.deposit,
+                                rentFee: book.rentFee,
+                                listed: book.listed,
+                                renter: rental.renter,
+                                dueDate: rental.dueDate,
+                                returned: rental.returned
+                            });
+                        }
+                    } catch (error) {
+                        console.error(`Error fetching book ${i}:`, error);
+                    }
+                }
+                
+                // Display my books
+                if (myBooks.length === 0) {
+                    myBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">You haven\'t listed any books yet.</div>';
+                    return;
+                }
+                
+                myBooks.forEach(book => {
+                    const bookCard = createBookCard(book, 'my-books');
+                    myBooksEl.appendChild(bookCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading my books:', error);
+                myBooksEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--danger);">Failed to load your books. Please try again.</div>';
+            }
+        }
+
+        // Load my rentals (books I'm renting)
+        async function loadMyRentals() {
+            if (!contract || !userAccount) return;
+            
+            try {
+                // Clear loading message
+                myRentalsEl.innerHTML = '';
+                
+                if (bookCount == 0) {
+                    myRentalsEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">You\'re not renting any books.</div>';
+                    return;
+                }
+                
+                // Fetch my rentals
+                const myRentals = [];
+                for (let i = 0; i < bookCount; i++) {
+                    try {
+                        const book = await contract.methods.books(i).call();
+                        const rental = await contract.methods.rentals(i).call();
+                        
+                        if (rental.renter.toLowerCase() === userAccount.toLowerCase() && !rental.returned) {
+                            myRentals.push({
+                                id: i,
+                                title: book.title,
+                                owner: book.owner,
+                                deposit: book.deposit,
+                                rentFee: book.rentFee,
+                                listed: book.listed,
+                                renter: rental.renter,
+                                dueDate: rental.dueDate,
+                                returned: rental.returned
+                            });
+                        }
+                    } catch (error) {
+                        console.error(`Error fetching book ${i}:`, error);
+                    }
+                }
+                
+                // Display my rentals
+                if (myRentals.length === 0) {
+                    myRentalsEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--gray);">You\'re not renting any books.</div>';
+                    return;
+                }
+                
+                myRentals.forEach(book => {
+                    const bookCard = createBookCard(book, 'my-rentals');
+                    myRentalsEl.appendChild(bookCard);
+                });
+                
+            } catch (error) {
+                console.error('Error loading my rentals:', error);
+                myRentalsEl.innerHTML = '<div class="text-center" style="padding: 2rem; color: var(--danger);">Failed to load your rentals. Please try again.</div>';
+            }
+        }
+
+        // Create a book card element
+        function createBookCard(book, tabType) {
+            const bookCard = document.createElement('div');
+            bookCard.className = 'book-card';
+            
+            // Status badge
+            let statusText, statusClass;
+            if (tabType === 'available') {
+                statusText = 'Available';
+                statusClass = 'status-available';
+            } else if (book.listed && book.renter === '0x0000000000000000000000000000000000000000') {
+                statusText = 'Listed';
+                statusClass = 'status-available';
+            } else if (!book.listed && book.renter !== '0x0000000000000000000000000000000000000000' && !book.returned) {
+                statusText = 'Rented';
+                statusClass = 'status-rented';
+            } else {
+                statusText = 'Unlisted';
+                statusClass = 'status-unlisted';
+            }
+            
+            const depositEth = web3.utils.fromWei(book.deposit.toString(), 'ether');
+            const rentFeeEth = web3.utils.fromWei(book.rentFee.toString(), 'ether');
+            
+            // Determine action buttons based on tab type
+            let actionButton = '';
+            if (tabType === 'available' && userAccount && book.owner.toLowerCase() !== userAccount.toLowerCase()) {
+                actionButton = `<button class="btn btn-secondary rent-btn" data-id="${book.id}" style="margin-top: 1rem;">
+                    <i class="fas fa-book-reader"></i> Rent for ${rentFeeEth} ETH
+                </button>`;
+            } else if (tabType === 'my-books') {
+                if (book.listed) {
+                    actionButton = `<button class="btn btn-danger unlist-btn" data-id="${book.id}" style="margin-top: 1rem;">
+                        <i class="fas fa-eye-slash"></i> Unlist Book
+                    </button>`;
+                } else if (book.renter !== '0x0000000000000000000000000000000000000000' && !book.returned) {
+                    actionButton = `<div class="text-center mt-2" style="font-size: 0.9rem; color: var(--warning);">
+                        <i class="fas fa-clock"></i> Currently Rented
+                    </div>`;
+                }
+                
+                // Add update button for book owner
+                actionButton += `<button class="btn update-btn" data-id="${book.id}" style="margin-top: 0.5rem;">
+                    <i class="fas fa-edit"></i> Update Book
+                </button>`;
+            } else if (tabType === 'my-rentals') {
+                // Check if book is overdue
+                const dueDate = parseInt(book.dueDate) * 1000;
+                const isOverdue = Date.now() > dueDate;
+                
+                if (isOverdue) {
+                    actionButton = `<div class="text-center mt-2" style="font-size: 0.9rem; color: var(--danger);">
+                        <i class="fas fa-exclamation-triangle"></i> Overdue
+                    </div>`;
+                }
+                
+                actionButton += `<button class="btn btn-secondary return-btn" data-id="${book.id}" style="margin-top: 1rem;">
+                    <i class="fas fa-undo"></i> Return Book
+                </button>`;
+            }
+            
+            bookCard.innerHTML = `
+                <div class="book-status ${statusClass}">${statusText}</div>
+                <h4 class="book-title">${book.title}</h4>
+                <div class="book-owner">Owner: ${book.owner.substring(0, 6)}...${book.owner.substring(book.owner.length - 4)}</div>
+                <div class="book-details">
+                    <div class="book-fee">
+                        <span class="label">Rental Fee</span>
+                        <span class="value">${rentFeeEth} ETH</span>
+                    </div>
+                    <div class="book-deposit">
+                        <span class="label">Deposit</span>
+                        <span class="value">${depositEth} ETH</span>
+                    </div>
+                </div>
+                ${actionButton}
+                <button class="btn view-details-btn" data-id="${book.id}" style="margin-top: 0.5rem; background: var(--gray-light); color: var(--dark);">
+                    <i class="fas fa-info-circle"></i> View Details
+                </button>
+            `;
+            
+            // Add event listeners to buttons
+            const rentBtn = bookCard.querySelector('.rent-btn');
+            if (rentBtn) {
+                rentBtn.addEventListener('click', () => handleRentBook(book.id, book.deposit, book.rentFee));
+            }
+            
+            const unlistBtn = bookCard.querySelector('.unlist-btn');
+            if (unlistBtn) {
+                unlistBtn.addEventListener('click', () => handleUnlistBook(book.id));
+            }
+            
+            const updateBtn = bookCard.querySelector('.update-btn');
+            if (updateBtn) {
+                updateBtn.addEventListener('click', () => showUpdateModal(book.id, book.deposit, book.rentFee));
+            }
+            
+            const returnBtn = bookCard.querySelector('.return-btn');
+            if (returnBtn) {
+                returnBtn.addEventListener('click', () => handleReturnBook(book.id));
+            }
+            
+            const viewDetailsBtn = bookCard.querySelector('.view-details-btn');
+            if (viewDetailsBtn) {
+                viewDetailsBtn.addEventListener('click', () => showBookDetails(book.id));
+            }
+            
+            return bookCard;
+        }
+
+        // Handle listing a new book
+        async function handleListBook(e) {
+            e.preventDefault();
+            
+            if (!contract || !userAccount) {
+                showAlert('Please connect your wallet first!', 'error');
+                return;
+            }
+            
+            const title = document.getElementById('bookTitle').value;
+            const rentFee = document.getElementById('rentFee').value;
+            const deposit = document.getElementById('deposit').value;
+            
+            if (!title || !rentFee || !deposit) {
+                showAlert('Please fill in all fields!', 'error');
+                return;
+            }
+            
+            // Convert to wei
+            const rentFeeWei = web3.utils.toWei(rentFee, 'ether');
+            const depositWei = web3.utils.toWei(deposit, 'ether');
+            
+            try {
+                // Show loading state
+                listBookBtn.innerHTML = '<div class="loading"></div> Listing...';
+                listBookBtn.disabled = true;
+                
+                // Call contract method
+                await contract.methods.listBook(title, rentFeeWei, depositWei)
+                    .send({ from: userAccount });
+                
+                // Reset form
+                listBookForm.reset();
+                
+                // Update UI
+                await loadBooks();
+                showAlert('Book listed successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error listing book:', error);
+                showAlert(`Failed to list book: ${error.message}`, 'error');
+            } finally {
+                // Reset button state
+                listBookBtn.innerHTML = listBookButtonOriginalHTML;
+                listBookBtn.disabled = false;
+            }
+        }
+
+        // Handle renting a book
+        async function handleRentBook(bookId, depositWei, rentFeeWei) {
+            if (!contract || !userAccount) {
+                showAlert('Please connect your wallet first!', 'error');
+                return;
+            }
+            
+            const totalAmount = BigInt(depositWei) + BigInt(rentFeeWei);
+            const totalEth = web3.utils.fromWei(totalAmount.toString(), 'ether');
+            
+            if (!confirm(`Rent this book for ${totalEth} ETH? (Deposit: ${web3.utils.fromWei(depositWei, 'ether')} ETH + Fee: ${web3.utils.fromWei(rentFeeWei, 'ether')} ETH)`)) {
+                return;
+            }
+            
+            try {
+                // Find and update the rent button to show loading
+                const rentBtn = document.querySelector(`.rent-btn[data-id="${bookId}"]`);
+                if (rentBtn) {
+                    const originalText = rentBtn.innerHTML;
+                    rentBtn.innerHTML = '<div class="loading"></div> Processing...';
+                    rentBtn.disabled = true;
+                }
+                
+                // Call contract method
+                await contract.methods.rentBook(bookId)
+                    .send({ 
+                        from: userAccount,
+                        value: totalAmount.toString()
+                    });
+                
+                // Update UI
+                await loadBooks();
+                await updatePendingWithdrawal();
+                showAlert('Book rented successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error renting book:', error);
+                showAlert(`Failed to rent book: ${error.message}`, 'error');
+                
+                // Reset button state on error
+                const rentBtn = document.querySelector(`.rent-btn[data-id="${bookId}"]`);
+                if (rentBtn) {
+                    const rentFeeEth = web3.utils.fromWei(rentFeeWei.toString(), 'ether');
+                    rentBtn.innerHTML = `<i class="fas fa-book-reader"></i> Rent for ${rentFeeEth} ETH`;
+                    rentBtn.disabled = false;
+                }
+            }
+        }
+
+        // Handle unlisting a book
+        async function handleUnlistBook(bookId) {
+            if (!contract || !userAccount) {
+                showAlert('Please connect your wallet first!', 'error');
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to unlist this book?')) {
+                return;
+            }
+            
+            try {
+                // Find and update the unlist button to show loading
+                const unlistBtn = document.querySelector(`.unlist-btn[data-id="${bookId}"]`);
+                if (unlistBtn) {
+                    const originalText = unlistBtn.innerHTML;
+                    unlistBtn.innerHTML = '<div class="loading"></div> Processing...';
+                    unlistBtn.disabled = true;
+                }
+                
+                // Call contract method
+                await contract.methods.unlistBook(bookId)
+                    .send({ from: userAccount });
+                
+                // Update UI
+                await loadBooks();
+                showAlert('Book unlisted successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error unlisting book:', error);
+                showAlert(`Failed to unlist book: ${error.message}`, 'error');
+                
+                // Reset button state on error
+                const unlistBtn = document.querySelector(`.unlist-btn[data-id="${bookId}"]`);
+                if (unlistBtn) {
+                    unlistBtn.innerHTML = '<i class="fas fa-eye-slash"></i> Unlist Book';
+                    unlistBtn.disabled = false;
+                }
+            }
+        }
+
+        // Show update book modal
+        function showUpdateModal(bookId, currentDepositWei, currentRentFeeWei) {
+            const currentDeposit = web3.utils.fromWei(currentDepositWei.toString(), 'ether');
+            const currentRentFee = web3.utils.fromWei(currentRentFeeWei.toString(), 'ether');
+            
+            modalTitle.textContent = 'Update Book Details';
+            modalContent.innerHTML = `
+                <form id="updateBookForm">
+                    <div class="form-group">
+                        <label class="form-label" for="updateRentFee">New Rental Fee (ETH)</label>
+                        <input type="number" id="updateRentFee" class="form-input" value="${currentRentFee}" step="0.001" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="updateDeposit">New Deposit (ETH)</label>
+                        <input type="number" id="updateDeposit" class="form-input" value="${currentDeposit}" step="0.001" min="0" required>
+                    </div>
+                    <button type="submit" class="btn" id="updateBookBtn">
+                        <i class="fas fa-save"></i> Update Book
+                    </button>
+                </form>
+            `;
+            
+            // Add event listener to the form
+            const updateForm = document.getElementById('updateBookForm');
+            const updateBookBtn = document.getElementById('updateBookBtn');
+            
+            // Remove existing event listeners
+            updateForm.replaceWith(updateForm.cloneNode(true));
+            
+            // Add new event listener
+            document.getElementById('updateBookForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await handleUpdateBook(e, bookId, updateBookBtn);
+            });
+            
+            bookModal.classList.add('active');
+        }
+
+        // Handle updating a book
+        async function handleUpdateBook(e, bookId, updateBtn) {
+            e.preventDefault();
+            
+            const newRentFee = document.getElementById('updateRentFee').value;
+            const newDeposit = document.getElementById('updateDeposit').value;
+            
+            if (!newRentFee || !newDeposit) {
+                showAlert('Please fill in all fields!', 'error');
+                return;
+            }
+            
+            // Convert to wei
+            const newRentFeeWei = web3.utils.toWei(newRentFee, 'ether');
+            const newDepositWei = web3.utils.toWei(newDeposit, 'ether');
+            
+            try {
+                // Show loading state
+                const originalText = updateBtn.innerHTML;
+                updateBtn.innerHTML = '<div class="loading"></div> Updating...';
+                updateBtn.disabled = true;
+                
+                // Call contract method
+                await contract.methods.updateBook(bookId, newRentFeeWei, newDepositWei)
+                    .send({ from: userAccount });
+                
+                // Close modal
+                bookModal.classList.remove('active');
+                
+                // Update UI
+                await loadBooks();
+                showAlert('Book updated successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error updating book:', error);
+                showAlert(`Failed to update book: ${error.message}`, 'error');
+            }
+        }
+
+        // Handle returning a book
+        async function handleReturnBook(bookId) {
+            if (!contract || !userAccount) {
+                showAlert('Please connect your wallet first!', 'error');
+                return;
+            }
+            
+            if (!confirm('Return this book? You may incur penalties if overdue.')) {
+                return;
+            }
+            
+            try {
+                // Find and update the return button to show loading
+                const returnBtn = document.querySelector(`.return-btn[data-id="${bookId}"]`);
+                if (returnBtn) {
+                    const originalText = returnBtn.innerHTML;
+                    returnBtn.innerHTML = '<div class="loading"></div> Processing...';
+                    returnBtn.disabled = true;
+                }
+                
+                // Call contract method
+                await contract.methods.returnBook(bookId)
+                    .send({ from: userAccount });
+                
+                // Update UI
+                await loadBooks();
+                await updatePendingWithdrawal();
+                showAlert('Book returned successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error returning book:', error);
+                showAlert(`Failed to return book: ${error.message}`, 'error');
+                
+                // Reset button state on error
+                const returnBtn = document.querySelector(`.return-btn[data-id="${bookId}"]`);
+                if (returnBtn) {
+                    returnBtn.innerHTML = '<i class="fas fa-undo"></i> Return Book';
+                    returnBtn.disabled = false;
+                }
+            }
+        }
+
+        // Handle withdrawing funds
+        async function handleWithdraw() {
+            if (!contract || !userAccount) {
+                showAlert('Please connect your wallet first!', 'error');
+                return;
+            }
+            
+            try {
+                // Show loading state
+                const originalText = withdrawBtn.innerHTML;
+                withdrawBtn.innerHTML = '<div class="loading"></div> Withdrawing...';
+                withdrawBtn.disabled = true;
+                
+                // Call contract method
+                await contract.methods.withdraw()
+                    .send({ from: userAccount });
+                
+                // Update UI
+                await updatePendingWithdrawal();
+                showAlert('Funds withdrawn successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Error withdrawing funds:', error);
+                showAlert(`Failed to withdraw funds: ${error.message}`, 'error');
+            } finally {
+                // Reset button state
+                withdrawBtn.innerHTML = '<i class="fas fa-download"></i> Withdraw Funds';
+                withdrawBtn.disabled = false;
+            }
+        }
+
+        // Show book details in modal
+        async function showBookDetails(bookId) {
+            try {
+                const book = await contract.methods.books(bookId).call();
+                const rental = await contract.methods.rentals(bookId).call();
+                
+                const depositEth = web3.utils.fromWei(book.deposit.toString(), 'ether');
+                const rentFeeEth = web3.utils.fromWei(book.rentFee.toString(), 'ether');
+                
+                let rentalInfo = '';
+                if (rental.renter !== '0x0000000000000000000000000000000000000000') {
+                    const dueDate = new Date(parseInt(rental.dueDate) * 1000);
+                    const isReturned = rental.returned;
+                    const isOverdue = Date.now() > dueDate.getTime() && !isReturned;
+                    
+                    rentalInfo = `
+                        <h4 style="margin-top: 1.5rem; margin-bottom: 0.5rem;">Rental Information</h4>
+                        <div><strong>Renter:</strong> ${rental.renter}</div>
+                        <div><strong>Due Date:</strong> ${dueDate.toLocaleString()}</div>
+                        <div><strong>Status:</strong> ${isReturned ? 'Returned' : (isOverdue ? 'Overdue' : 'Active')}</div>
+                    `;
+                }
+                
+                modalTitle.textContent = 'Book Details';
+                modalContent.innerHTML = `
+                    <div>
+                        <h4>${book.title}</h4>
+                        <div style="margin-top: 1rem;">
+                            <div><strong>Owner:</strong> ${book.owner}</div>
+                            <div><strong>Book ID:</strong> ${bookId}</div>
+                            <div><strong>Rental Fee:</strong> ${rentFeeEth} ETH</div>
+                            <div><strong>Deposit:</strong> ${depositEth} ETH</div>
+                            <div><strong>Listed:</strong> ${book.listed ? 'Yes' : 'No'}</div>
+                        </div>
+                        ${rentalInfo}
+                    </div>
+                `;
+                
+                bookModal.classList.add('active');
+            } catch (error) {
+                console.error('Error fetching book details:', error);
+                showAlert('Failed to load book details.', 'error');
+            }
+        }
+
+        // Switch between tabs
+        function switchTab(tabId) {
+            // Update active tab
+            tabs.forEach(tab => {
+                if (tab.getAttribute('data-tab') === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Show active tab content
+            tabContents.forEach(content => {
+                if (content.id === `${tabId}-tab`) {
+                    content.classList.add('active');
+                } else {
+                    content.classList.remove('active');
+                }
+            });
+        }
+
+        // Show alert message
+        function showAlert(message, type = 'info') {
+            alertMessageEl.textContent = message;
+            alertMessageEl.className = `alert alert-${type}`;
+            alertMessageEl.classList.remove('hidden');
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                alertMessageEl.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
