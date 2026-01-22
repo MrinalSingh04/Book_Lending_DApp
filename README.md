@@ -12,7 +12,7 @@ A decentralized application (DApp) for renting books built on the Ethereum block
 ## 🚀 Live Demo
 - **Contract Address:** `0xfad916cA4287989415a1Ec8689e6800bBBBA4FF9`
 - **Network:** Ethereum Sepolia Testnet  
-- **Live DApp:** _(Add your hosted frontend link)_
+- **Live DApp:** _(https://booklendingdapp.vercel.app/)_
 
 ---
 
